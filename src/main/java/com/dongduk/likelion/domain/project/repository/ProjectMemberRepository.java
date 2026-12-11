@@ -1,0 +1,11 @@
+package com.dongduk.likelion.domain.project.repository;
+
+import com.dongduk.likelion.domain.project.entity.ProjectMember;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Long> {
+
+    List<ProjectMember> findByProjectIdOrderByDisplayOrderAscIdAsc(long projectId);
+}
