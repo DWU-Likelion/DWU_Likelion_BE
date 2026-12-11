@@ -1,6 +1,6 @@
 # DWU_Likelion_BE
 
-동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수, 운영진, 행사와 프로젝트를 공개 조회 API로 제공합니다.
+동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수, 운영진, 행사, 프로젝트와 활동을 공개 조회 API로 제공합니다.
 
 ## 개발 환경
 
@@ -45,6 +45,9 @@ $env:SPRING_PROFILES_ACTIVE = 'local'
 | GET | `/api/v1/events` | 행사 목록 조회 |
 | GET | `/api/v1/projects` | 프로젝트 목록, 페이지네이션과 기수·행사·수상 여부 필터 |
 | GET | `/api/v1/projects/{id}` | 프로젝트 상세, 팀원과 발표 원본 및 이미지 조회 |
+| GET | `/api/v1/activity-categories` | 활동 카테고리 조회 |
+| GET | `/api/v1/activities` | 활동 목록, 카테고리·기수 필터 |
+| GET | `/api/v1/activities/{id}` | 활동 상세와 이미지 조회 |
 
 응답 필드와 오류 예시는 [API 명세](docs/api.md)를 참고합니다.
 
@@ -74,7 +77,7 @@ $env:DB_TEST_URL = 'jdbc:postgresql://localhost:5432/dwu_likelion_test'
 .\gradlew.bat test
 ```
 
-테스트는 PostgreSQL 연결, Flyway 마이그레이션과 초기 데이터, DB 제약조건, 기수·운영진·행사·프로젝트 API, OpenAPI JSON과 Swagger UI 응답을 확인합니다. 초기 데이터 검증에는 빈 테스트 DB를 사용합니다. 프로젝트 예시는 테스트 SQL로 등록하고 검증 후 롤백합니다. `DB_TEST_URL` 없이 실행하면 DB 통합 테스트를 건너뛰고 서비스 단위 테스트를 실행합니다.
+테스트는 PostgreSQL 연결, Flyway 마이그레이션과 초기 데이터, DB 제약조건, 공개 조회 API, OpenAPI JSON과 Swagger UI 응답을 확인합니다. 초기 데이터 검증에는 빈 테스트 DB를 사용합니다. 프로젝트·활동 예시는 테스트 SQL로 등록하고 검증 후 롤백합니다. `DB_TEST_URL` 없이 실행하면 DB 통합 테스트를 건너뛰고 서비스 단위 테스트를 실행합니다.
 
 ## ERD와 Flyway
 
