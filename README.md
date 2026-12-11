@@ -140,8 +140,6 @@ pdftoppm -r 150 -png .\presentation.pdf .\slide
 4. 프론트엔드와 필드 변경이나 배포 일정을 공유하고 [API 명세](docs/api.md)를 같이 갱신합니다. PR의 CI가 통과하면 리뷰 후 `develop`에 통합합니다.
 5. 동아리 GitHub 조직의 접근 권한, 개발·운영 환경변수의 보관 위치, 배포 계정과 백업 복구 담당자를 다음 기수에 전달합니다.
 
-## 향후 배포 계획
+## 배포 준비
 
-Phase 7에서 AWS Lightsail과 EC2의 운영 부담, 네트워크 설정, 예상 비용을 비교해 서버를 선택합니다. 배포 시 Docker로 애플리케이션을 실행하고 Nginx로 HTTPS를 종료합니다. 실행 환경은 `prod` 프로필로 설정하고, DB 접속 정보는 배포 환경에서 주입합니다.
-
-PostgreSQL 백업 주기와 복구 절차를 정하고, 운영 반영 전 별도 DB로 복구를 검증합니다. 이미지와 발표 원본의 저장소는 S3 또는 Cloudflare R2에서 결정합니다. 배포 도메인이 정해지면 프론트엔드 API 주소와 브라우저 접근 정책을 함께 확인합니다.
+[배포 가이드](docs/deployment.md)에 Lightsail과 EC2의 선택 기준, Docker Compose 실행, Nginx HTTPS 설정, PostgreSQL 백업·복구 절차를 정리했습니다. 운영 도메인과 DB 접속 정보가 정해지면 이 절차로 배포할 수 있습니다.
