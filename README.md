@@ -1,6 +1,6 @@
 # DWU_Likelion_BE
 
-동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수, 운영진, 행사, 프로젝트와 활동 소개를 공개 조회 API로 제공할 예정입니다. 현재 Phase 1에서는 애플리케이션 실행 환경과 PostgreSQL·Flyway·OpenAPI 설정을 구성합니다.
+동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수, 운영진, 행사, 프로젝트와 활동 소개를 공개 조회 API로 제공할 예정입니다. 현재 애플리케이션 실행 환경과 10개 테이블의 Flyway 스키마를 구성했습니다.
 
 ## 개발 환경
 
@@ -62,12 +62,16 @@ $env:DB_TEST_URL = 'jdbc:postgresql://localhost:5432/dwu_likelion_test'
 .\gradlew.bat test --tests '*InfrastructureSmokeTest'
 ```
 
-테스트는 PostgreSQL 쿼리, Flyway 검증, OpenAPI JSON, Swagger UI 응답을 확인합니다. Flyway SQL은 Phase 2부터 `src/main/resources/db/migration/`에 추가합니다. 적용한 마이그레이션에 변경이 필요하면 다음 버전의 SQL을 작성합니다. Hibernate는 `ddl-auto=validate`를 사용합니다.
+테스트는 PostgreSQL 연결, Flyway 마이그레이션과 초기 데이터, DB 제약조건, OpenAPI JSON과 Swagger UI 응답을 확인합니다. 초기 데이터 검증에는 빈 테스트 DB를 사용합니다.
+
+## ERD와 Flyway
+
+[데이터베이스 설계](docs/database.md)에서 ERD, 컬럼, 외래키, 인덱스와 DBeaver 검증 SQL을 확인할 수 있습니다. 최초 실행 시 `src/main/resources/db/migration/`의 V1~V4를 적용해 테이블 10개와 기수 3개, 운영진 25명, 활동 카테고리 6개를 생성합니다. 적용한 마이그레이션에 변경이 필요하면 다음 버전의 SQL을 작성합니다. Hibernate는 `ddl-auto=validate`를 사용합니다.
 
 ## 브랜치 운영
 
 - `main`은 기본 브랜치, `develop`은 개발 통합 브랜치입니다.
-- `feat/init`, `feat/executives`, `feat/projects`, `feat/activities`에서 기능 단위로 작업하고 `develop`을 대상으로 PR을 작성합니다.
+- `feat/init`, `feat/schema`, `feat/executives`, `feat/projects`, `feat/activities`에서 기능 단위로 작업하고 `develop`을 대상으로 PR을 작성합니다.
 - 커밋 메시지는 Conventional Commits 형식을 사용합니다. 초기 설정 커밋 예시는 `chore: bootstrap Spring Boot backend`입니다.
 
 ## 프로젝트 발표 자료
@@ -78,6 +82,6 @@ PPT 또는 PPTX는 PowerPoint에서 PDF로 내보낼 수 있습니다. PDF 원�
 pdftoppm -r 150 -png .\presentation.pdf .\slide
 ```
 
-이미지 번호를 기준으로 첫 페이지부터 확인한 뒤, 이미지 URL을 `project_images`에 유형 `PPT`와 페이지 순서대로 등록합니다. 원본 PPT·PPTX·PDF의 URL과 형식은 `projects`에 등록할 예정입니다. 원본과 이미지 파일은 저장소 위치가 정해지면 해당 저장소에 보관합니다.
+이미지 번호를 기준으로 첫 페이지부터 확인한 뒤, 이미지 URL을 `project_images`에 유형 `PPT`와 페이지 순서대로 등록합니다. 원본 PPT·PPTX·PDF의 URL과 형식은 `projects`의 `presentation_file_url`과 `presentation_file_type`에 함께 등록합니다. 원본과 이미지 파일은 저장소 위치가 정해지면 해당 저장소에 보관합니다.
 
 프로젝트 목록과 상세 응답에는 첫 페이지 URL인 `thumbnailUrl`, 순서대로 정렬한 `pptImages`, 페이지 수인 `totalSlides`가 포함될 예정입니다. 상세 응답에는 `presentationFileUrl`과 `presentationFileType`을 추가합니다. 슬라이드가 없으면 `thumbnailUrl`은 `null`, `pptImages`는 `[]`, `totalSlides`는 `0`입니다. 프론트엔드는 한 번 받은 이미지 배열로 페이지를 전환합니다.
