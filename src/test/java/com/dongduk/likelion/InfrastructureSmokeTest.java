@@ -1,28 +1,27 @@
 package com.dongduk.likelion;
 
-import java.sql.SQLException;
-
+import com.fasterxml.jackson.databind.JsonNode;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.web.servlet.MockMvc;
+
+import java.sql.SQLException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "server.address=127.0.0.1")
 @ActiveProfiles("local")
 @EnabledIfEnvironmentVariable(named = "DB_TEST_URL", matches = "jdbc:postgresql:.+")
 class InfrastructureSmokeTest {
@@ -34,7 +33,7 @@ class InfrastructureSmokeTest {
     private Flyway flyway;
 
     @Autowired
-    private MockMvc mockMvc;
+    private TestRestTemplate http;
 
     @DynamicPropertySource
     static void useTestDatabase(DynamicPropertyRegistry registry) {
@@ -88,11 +87,19 @@ class InfrastructureSmokeTest {
     }
 
     @Test
-    void servesOpenApiAndSwaggerUi() throws Exception {
-        mockMvc.perform(get("/v3/api-docs"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.info.version").value("v1"));
-        mockMvc.perform(get("/swagger-ui/index.html"))
-                .andExpect(status().isOk());
+    void servesOpenApiAndSwaggerUiOverHttp() {
+        ResponseEntity<JsonNode> openApi = http.getForEntity("/v3/api-docs", JsonNode.class);
+        assertThat(openApi.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(openApi.getBody()).isNotNull();
+        assertThat(openApi.getBody().at("/info/version").asText()).isEqualTo("v1");
+
+        ResponseEntity<String> swaggerUi = http.getForEntity("/swagger-ui/index.html", String.class);
+        assertThat(swaggerUi.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(swaggerUi.getBody()).contains("Swagger UI");
+
+        ResponseEntity<JsonNode> generations = http.getForEntity("/api/v1/generations", JsonNode.class);
+        assertThat(generations.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(generations.getBody()).isNotNull();
+        assertThat(generations.getBody().at("/0/number").asInt()).isEqualTo(14);
     }
 }
