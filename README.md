@@ -1,6 +1,6 @@
 # DWU_Likelion_BE
 
-동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수, 운영진, 행사, 프로젝트와 활동 소개를 공개 조회 API로 제공할 예정입니다. 현재 애플리케이션 실행 환경과 10개 테이블의 Flyway 스키마를 구성했습니다.
+동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수와 운영진을 공개 조회 API로 제공하며, 행사·프로젝트·활동 조회를 위한 PostgreSQL 스키마도 구성되어 있습니다.
 
 ## 개발 환경
 
@@ -36,6 +36,15 @@ $env:SPRING_PROFILES_ACTIVE = 'local'
 - [Swagger UI](http://localhost:8080/swagger-ui/index.html)
 - [OpenAPI JSON](http://localhost:8080/v3/api-docs)
 
+## API 목록
+
+| 메서드 | 경로 | 용도 |
+| --- | --- | --- |
+| GET | `/api/v1/generations` | 최신 기수부터 전체 기수 조회 |
+| GET | `/api/v1/executives` | 전체 운영진 조회, `generation=14` 형식으로 기수 선택 |
+
+응답 필드와 오류 예시는 [API 명세](docs/api.md)를 참고합니다.
+
 `prod` 프로필에서는 Swagger UI와 OpenAPI JSON이 기본 비활성화됩니다. 공개가 필요한 환경에서 `OPENAPI_ENABLED=true`로 활성화합니다.
 
 DBeaver에서 호스트 `localhost`, 포트 `5432`, 데이터베이스 `dwu_likelion`, 위에서 설정한 계정으로 연결합니다. 다음 SQL로 접속 대상과 스키마를 확인합니다.
@@ -59,10 +68,10 @@ ORDER BY table_name;
 
 ```powershell
 $env:DB_TEST_URL = 'jdbc:postgresql://localhost:5432/dwu_likelion_test'
-.\gradlew.bat test --tests '*InfrastructureSmokeTest'
+.\gradlew.bat test
 ```
 
-테스트는 PostgreSQL 연결, Flyway 마이그레이션과 초기 데이터, DB 제약조건, OpenAPI JSON과 Swagger UI 응답을 확인합니다. 초기 데이터 검증에는 빈 테스트 DB를 사용합니다.
+테스트는 PostgreSQL 연결, Flyway 마이그레이션과 초기 데이터, DB 제약조건, 기수·운영진 API, OpenAPI JSON과 Swagger UI 응답을 확인합니다. 초기 데이터 검증에는 빈 테스트 DB를 사용합니다. `DB_TEST_URL` 없이 실행하면 DB 통합 테스트를 건너뛰고 서비스 단위 테스트를 실행합니다.
 
 ## ERD와 Flyway
 
