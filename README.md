@@ -1,6 +1,6 @@
 # DWU_Likelion_BE
 
-동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수와 운영진을 공개 조회 API로 제공하며, 행사·프로젝트·활동 조회를 위한 PostgreSQL 스키마도 구성되어 있습니다.
+동덕여자대학교 멋쟁이사자처럼 공식 홈페이지의 백엔드입니다. 기수, 운영진, 행사와 프로젝트를 공개 조회 API로 제공합니다.
 
 ## 개발 환경
 
@@ -42,6 +42,9 @@ $env:SPRING_PROFILES_ACTIVE = 'local'
 | --- | --- | --- |
 | GET | `/api/v1/generations` | 최신 기수부터 전체 기수 조회 |
 | GET | `/api/v1/executives` | 전체 운영진 조회, `generation=14` 형식으로 기수 선택 |
+| GET | `/api/v1/events` | 행사 목록 조회 |
+| GET | `/api/v1/projects` | 프로젝트 목록, 페이지네이션과 기수·행사·수상 여부 필터 |
+| GET | `/api/v1/projects/{id}` | 프로젝트 상세, 팀원과 발표 원본 및 이미지 조회 |
 
 응답 필드와 오류 예시는 [API 명세](docs/api.md)를 참고합니다.
 
@@ -71,7 +74,7 @@ $env:DB_TEST_URL = 'jdbc:postgresql://localhost:5432/dwu_likelion_test'
 .\gradlew.bat test
 ```
 
-테스트는 PostgreSQL 연결, Flyway 마이그레이션과 초기 데이터, DB 제약조건, 기수·운영진 API, OpenAPI JSON과 Swagger UI 응답을 확인합니다. 초기 데이터 검증에는 빈 테스트 DB를 사용합니다. `DB_TEST_URL` 없이 실행하면 DB 통합 테스트를 건너뛰고 서비스 단위 테스트를 실행합니다.
+테스트는 PostgreSQL 연결, Flyway 마이그레이션과 초기 데이터, DB 제약조건, 기수·운영진·행사·프로젝트 API, OpenAPI JSON과 Swagger UI 응답을 확인합니다. 초기 데이터 검증에는 빈 테스트 DB를 사용합니다. 프로젝트 예시는 테스트 SQL로 등록하고 검증 후 롤백합니다. `DB_TEST_URL` 없이 실행하면 DB 통합 테스트를 건너뛰고 서비스 단위 테스트를 실행합니다.
 
 ## ERD와 Flyway
 
@@ -93,4 +96,4 @@ pdftoppm -r 150 -png .\presentation.pdf .\slide
 
 이미지 번호를 기준으로 첫 페이지부터 확인한 뒤, 이미지 URL을 `project_images`에 유형 `PPT`와 페이지 순서대로 등록합니다. 원본 PPT·PPTX·PDF의 URL과 형식은 `projects`의 `presentation_file_url`과 `presentation_file_type`에 함께 등록합니다. 원본과 이미지 파일은 저장소 위치가 정해지면 해당 저장소에 보관합니다.
 
-프로젝트 목록과 상세 응답에는 첫 페이지 URL인 `thumbnailUrl`, 순서대로 정렬한 `pptImages`, 페이지 수인 `totalSlides`가 포함될 예정입니다. 상세 응답에는 `presentationFileUrl`과 `presentationFileType`을 추가합니다. 슬라이드가 없으면 `thumbnailUrl`은 `null`, `pptImages`는 `[]`, `totalSlides`는 `0`입니다. 프론트엔드는 한 번 받은 이미지 배열로 페이지를 전환합니다.
+프로젝트 목록과 상세 응답에는 첫 페이지 URL인 `thumbnailUrl`, 순서대로 정렬한 `pptImages`, 페이지 수인 `totalSlides`가 포함됩니다. 상세 응답에는 `presentationFileUrl`과 `presentationFileType`도 포함됩니다. 슬라이드가 없으면 `thumbnailUrl`은 `null`, `pptImages`는 `[]`, `totalSlides`는 `0`입니다. 프론트엔드는 한 번 받은 이미지 배열로 페이지를 전환합니다.
